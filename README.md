@@ -5,14 +5,15 @@
 **Write stories, spark threaded discussions, and explore a complete RESTful backend.**  
 Built with **Next.js 15**, **React 19**, **Tailwind CSS v4**, and a **Dual SQLite / PostgreSQL** database layer.
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-059669?style=for-the-badge&logo=vercel&logoColor=white)](https://blog-platform-nine-xi.vercel.app/)
 [![Next.js](https://img.shields.io/badge/Next.js-15-059669?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-047857?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-065f46?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-0d9488?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Database](https://img.shields.io/badge/SQLite_%2B_PostgreSQL-Dual_Driver-15803d?style=for-the-badge&logo=postgresql&logoColor=white)](#%EF%B8%8F-architecture--database)
-[![Vercel Ready](https://img.shields.io/badge/Deploy-Vercel_Ready-0f1f17?style=for-the-badge&logo=vercel&logoColor=white)](#-deploy-to-vercel)
 
 <p>
+  <a href="https://blog-platform-nine-xi.vercel.app/"><strong>🌐 Live Website</strong></a> •
   <a href="#-quick-start">Quick Start</a> •
   <a href="#-key-features">Features</a> •
   <a href="#-pages--ui-walkthrough">UI Walkthrough</a> •
@@ -53,12 +54,13 @@ npm run dev
 
 > **Windows PowerShell note:** If script execution is disabled (`npm.ps1 cannot be loaded`), run `npm.cmd install` and `npm.cmd run dev`.
 
-### 3. Open in Your Browser
+### 3. Live Website & Quick Links
 | Resource | URL | Notes |
 | :--- | :--- | :--- |
-| **Blog Home Portal** | http://localhost:3000 | Pre-seeded with 8 articles, 4 writers & 6 categories |
-| **Demo Sign-In** | http://localhost:3000/login | Click **Fill demo** (`demo@inkwell.dev` / `password123`) |
-| **Live API Explorer** | http://localhost:3000/api-docs | Interactive endpoint reference & live JSON tester |
+| **Blog Home Portal** | https://blog-platform-nine-xi.vercel.app/ | Live Vercel deployment with 8 articles, 4 writers & 6 categories |
+| **Demo Sign-In** | https://blog-platform-nine-xi.vercel.app/login | Click **Fill demo** (`demo@inkwell.dev` / `password123`) |
+| **Explore Stories** | https://blog-platform-nine-xi.vercel.app/explore | Search, filter by category/tag & sort discussions |
+| **Live API Explorer** | https://blog-platform-nine-xi.vercel.app/api-docs | Interactive endpoint reference & live JSON tester |
 
 ---
 
@@ -175,15 +177,15 @@ All endpoints accept and return JSON. Protected endpoints work seamlessly with b
 
 ```bash
 # 1. Check health & database driver
-curl http://localhost:3000/api/health
+curl https://blog-platform-nine-xi.vercel.app/api/health
 
 # 2. Sign in and copy the returned JWT token
-curl -X POST http://localhost:3000/api/auth/login \
+curl -X POST https://blog-platform-nine-xi.vercel.app/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"identifier":"demo@inkwell.dev","password":"password123"}'
 
 # 3. Create a post using Bearer token
-curl -X POST http://localhost:3000/api/posts \
+curl -X POST https://blog-platform-nine-xi.vercel.app/api/posts \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -d '{"title":"Hello Inkwell","category":"Engineering","tags":["nextjs","api"],"content":"# First Post\n\nBuilt with REST APIs!"}'
