@@ -1,121 +1,256 @@
-# Inkwell — Full-Stack Blog Platform with Comments
+<div align="center">
 
-> A modern, emerald-themed editorial blogging platform built with **Next.js App Router**, **React**, **Tailwind CSS**, **RESTful APIs**, and a dual **SQLite / PostgreSQL** database layer—ready for instant local development and one-click deployment on **Vercel**.
+# 🪶 Inkwell — Full-Stack Blog Platform
 
----
+**Write stories, spark threaded discussions, and explore a complete RESTful backend.**  
+Built with **Next.js 15**, **React 19**, **Tailwind CSS v4**, and a **Dual SQLite / PostgreSQL** database layer.
 
-## Key Features
+[![Next.js](https://img.shields.io/badge/Next.js-15-059669?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-047857?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-065f46?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-0d9488?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Database](https://img.shields.io/badge/SQLite_%2B_PostgreSQL-Dual_Driver-15803d?style=for-the-badge&logo=postgresql&logoColor=white)](#%EF%B8%8F-architecture--database)
+[![Vercel Ready](https://img.shields.io/badge/Deploy-Vercel_Ready-0f1f17?style=for-the-badge&logo=vercel&logoColor=white)](#-deploy-to-vercel)
 
-### 1. User Authentication & Profiles
-- **Registration & Login** (`/register`, `/login`) with email or username sign-in
-- **Secure Password Hashing** using Node's `crypto.scryptSync` with per-user random salts and `crypto.timingSafeEqual`
-- **Stateless Signed Sessions** via HMAC-SHA256 `HttpOnly` cookies (also supports `Authorization: Bearer <token>` headers for API clients)
-- **Author Profiles & Dashboard** (`/authors/[username]`, `/dashboard`) to customize display name, bio, and avatar color
-- **Demo Author Account** included out of the box (`demo@inkwell.dev` / `password123`)
+<p>
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-key-features">Features</a> •
+  <a href="#-pages--ui-walkthrough">UI Walkthrough</a> •
+  <a href="#%EF%B8%8F-architecture--database">Architecture</a> •
+  <a href="#-restful-api-reference">REST API</a> •
+  <a href="#-deploy-to-vercel">Deploy to Vercel</a>
+</p>
 
-### 2. Full Blog Post Management (CRUD)
-- **Create, Edit & Delete** Markdown stories (`/write`, `/posts/[id]/edit`) with live **Write / Preview** tabs
-- **Categories & Tags** across 6 curated topics (`Engineering`, `Backend & APIs`, `Databases`, `Frontend Craft`, `Cloud & Vercel`, `Productivity`)
-- **Drafts vs. Published Control** with instant publish/unpublish toggles in the Author Dashboard
-- **Unique URL Slugs**, auto-generated excerpts, reading-time calculation, and SVG cover palettes
-- **Ownership Protection** on `PATCH`, `PUT`, and `DELETE` (`401` unauthenticated, `403` non-owner)
-
-### 3. Threaded Comment Section
-- **Post Comments & Nested Replies** (`parent_id`) under any published article
-- **Inline Edit & Delete** (comment authors can edit/delete their own comments; post authors can moderate comments on their posts)
-
-### 4. Discovery, Search & Newsletter
-- **Multi-Section Home Portal** (`/`): Split hero with live stats, Featured Stories, Latest Blogs, Popular Categories, Community Contributors, and Weekly Editorial Digest
-- **Explore Library** (`/explore`): Search by keyword, filter by category or tag, and sort by **Latest** or **Most Discussed**
-- **Newsletter Subscription** (`/api/newsletter`): Persists subscriber emails in the database
+</div>
 
 ---
 
-## Tech Stack
+## ✨ Why Inkwell?
 
-| Layer | Technology |
-| :--- | :--- |
-| **Framework** | Next.js 15 (App Router, Server & Client Components) |
-| **UI & Styling** | React 19, Tailwind CSS v4, Lucide Icons |
-| **Backend API** | Next.js Route Handlers (`/api/*`) |
-| **Auth & Security** | Node `crypto` (`scryptSync`, HMAC-SHA256 JWT, `HttpOnly` cookies) |
-| **Database (Local)** | Built-in `node:sqlite` (`./data/blog.db`, zero setup) |
-| **Database (Production)** | PostgreSQL via `pg` (Vercel Postgres, Neon, or Supabase) |
+Inkwell is a **full-stack publishing and discussion platform** designed for clarity—both in reading experience and codebase architecture:
+
+- **Zero-Config Local Mode:** Runs immediately with Node's built-in `node:sqlite` (`./data/blog.db`)—no external database setup required to test locally.
+- **Production Serverless Mode:** Set `DATABASE_URL` and Inkwell automatically switches to **PostgreSQL** (`pg`) for persistent cloud storage on **Vercel**.
+- **Botanical Emerald UI/UX:** Calm off-white and sage surfaces (`#f7faf8`), crisp emerald accents (`#059669`), inline vector cover illustrations, and readable editorial typography.
 
 ---
 
-## RESTful API Reference
+## ⚡ Quick Start
 
-All routes are documented interactively inside the app at **`/api-docs`**.
+> **Prerequisite:** **Node.js 22+** (includes built-in `node:sqlite`).
 
-| Method | Endpoint | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Public | Database driver status (`sqlite-local` or `postgresql`) & readiness |
-| `POST` | `/api/auth/register` | Public | Register a new user and set session cookie |
-| `POST` | `/api/auth/login` | Public | Sign in with email or username and password |
-| `POST` | `/api/auth/logout` | Session | Clear session cookie |
-| `GET`, `PATCH` | `/api/auth/me` | Authenticated | Fetch or update current user's profile |
-| `GET` | `/api/posts` | Public / Auth | List posts (`?q=`, `?category=`, `?tag=`, `?sort=`, `?page=`, `?mine=1`) |
-| `POST` | `/api/posts` | Authenticated | Create a new post or draft |
-| `GET` | `/api/posts/:id` | Public | Fetch single post by ID or slug with threaded comments |
-| `PATCH`, `PUT` | `/api/posts/:id` | Post Owner | Update post content, category, tags, or publish status |
-| `DELETE` | `/api/posts/:id` | Post Owner | Delete post and cascade its comments |
-| `GET`, `POST` | `/api/posts/:id/comments` | Public / Auth | List threaded comments or add a comment / nested reply |
-| `PATCH`, `DELETE` | `/api/comments/:id` | Comment / Post Owner | Edit or delete a comment |
-| `POST` | `/api/newsletter` | Public | Subscribe an email to the Weekly Editorial Digest |
-
----
-
-## Project Structure
-
-```text
-src/
-├── app/
-│   ├── api/                  # RESTful API route handlers (auth, posts, comments, newsletter, health)
-│   ├── api-docs/             # Interactive REST API reference & live tester
-│   ├── authors/[username]/   # Public writer profile & published articles
-│   ├── dashboard/            # Author studio (drafts, published stats, profile settings)
-│   ├── explore/              # Search, category/tag filters, and sorting
-│   ├── login/ & register/    # Authentication pages
-│   ├── posts/[id]/           # Article reader, comments, and edit page
-│   ├── write/                # Markdown story composer
-│   ├── globals.css           # Emerald editorial theme styles
-│   ├── layout.tsx            # Root layout, Navbar, and multi-column footer
-│   └── page.tsx              # Multi-section home portal
-├── components/               # AuthProvider, Navbar, PostCard, PostEditor, CommentSection, MarkdownView, CoverBanner
-└── lib/                      # Dual SQLite/Postgres adapter, auth tokens, validation, posts & comments queries
+### 1. Clone & Install
+```bash
+git clone https://github.com/ashwinsiva007/blog_platform.git
+cd blog_platform
+npm install
 ```
 
----
-
-## Getting Started Locally
-
-### Prerequisites
-- **Node.js 22+** (uses built-in `node:sqlite` for zero-config local persistence)
-
-### 1. Install dependencies & run
+### 2. Start the Development Server
 ```bash
-npm install
 npm run dev
 ```
-*(On Windows PowerShell if script execution is restricted, use `npm.cmd install` and `npm.cmd run dev`.)*
 
-### 2. Open in your browser
-- **App:** http://localhost:3000
-- **API Explorer:** http://localhost:3000/api-docs
-- **Demo Credentials:** `demo@inkwell.dev` / `password123`
+> **Windows PowerShell note:** If script execution is disabled (`npm.ps1 cannot be loaded`), run `npm.cmd install` and `npm.cmd run dev`.
 
-On first launch, the database (`./data/blog.db`) automatically initializes the `users`, `posts`, `comments`, and `subscribers` tables along with 8 starter essays across 4 authors and 6 categories.
+### 3. Open in Your Browser
+| Resource | URL | Notes |
+| :--- | :--- | :--- |
+| **Blog Home Portal** | http://localhost:3000 | Pre-seeded with 8 articles, 4 writers & 6 categories |
+| **Demo Sign-In** | http://localhost:3000/login | Click **Fill demo** (`demo@inkwell.dev` / `password123`) |
+| **Live API Explorer** | http://localhost:3000/api-docs | Interactive endpoint reference & live JSON tester |
 
 ---
 
-## Deploying to Vercel
+## 🎯 Key Features
 
-Local file storage is ephemeral in serverless environments, so configure PostgreSQL in Vercel for persistent production data:
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔐 Authentication &amp; Profiles</h3>
+      <ul>
+        <li>User registration &amp; sign-in via email or username</li>
+        <li>Password hashing with <code>crypto.scryptSync</code> + per-user random salt &amp; <code>timingSafeEqual</code></li>
+        <li>Signed HMAC-SHA256 tokens via <code>HttpOnly</code> cookies and <code>Authorization: Bearer</code></li>
+        <li>Public writer profile pages &amp; customizable author bio/avatar color</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>✍️ Content Management (CRUD)</h3>
+      <ul>
+        <li>Markdown story editor with instant <strong>Write / Preview</strong> toggle</li>
+        <li>6 curated categories, up to 5 tags per post, and 5 emerald SVG cover palettes</li>
+        <li>Save private <strong>Drafts</strong> or publish immediately; toggle anytime in Dashboard</li>
+        <li>Strict ownership checks on edits &amp; deletes (<code>401</code> / <code>403</code>)</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>💬 Threaded Comment Section</h3>
+      <ul>
+        <li>Post comments on any published story</li>
+        <li>Reply inline to create nested discussion threads (<code>parent_id</code>)</li>
+        <li>Comment authors can edit or delete their own comments</li>
+        <li>Post owners can moderate comments on their articles</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🔍 Discovery &amp; Digest</h3>
+      <ul>
+        <li>Navbar search bar &amp; <strong>Categories</strong> dropdown menu</li>
+        <li>Full <code>/explore</code> library with keyword search, category &amp; tag filters, and <strong>Latest / Most Discussed</strong> sorting</li>
+        <li>Weekly Editorial Digest email subscription saved to the database</li>
+        <li>Built-in <code>/api-docs</code> explorer for learning &amp; testing REST calls</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-1. Push your code to GitHub.
-2. Import the repository in **Vercel** (`New Project`).
-3. Add **Environment Variables** in **Vercel Project Settings → Environment Variables** (see `.env.example`):
-   - `JWT_SECRET` — a strong random secret string (16+ characters)
-   - `DATABASE_URL` — a PostgreSQL connection string (from **Vercel Postgres**, **Neon**, or **Supabase**)
-4. Click **Deploy**. On the first request, Inkwell detects `DATABASE_URL`, connects via `pg`, creates all tables automatically, and seeds initial stories if the database is empty.
+---
+
+## 🧭 Pages & UI Walkthrough
+
+| Route | Screen | What You Can Do |
+| :--- | :--- | :--- |
+| `/` | **Home Portal** | Split hero with live stats, **Featured Stories**, **Latest Blogs**, **Popular Categories**, **Community Contributors**, and **Weekly Digest** |
+| `/explore` | **Explore Library** | Search essays, filter by category/tag, paginate, and sort by Latest or Most Discussed |
+| `/posts/[id]` | **Article Reader** | Read formatted Markdown, view author bio card, edit/delete (if owner), and participate in threaded comments |
+| `/write` | **Writing Studio** | Choose cover palette & category, write Markdown, preview live, save draft or publish |
+| `/posts/[id]/edit` | **Edit Story** | Update headline, category, tags, content, or visibility (author-only) |
+| `/dashboard` | **Author Dashboard** | View story/comment metrics, toggle publish/draft status, delete posts, and update profile |
+| `/authors/[username]` | **Writer Profile** | Browse an author's bio, post/comment stats, and published articles |
+| `/login` & `/register` | **Auth Screens** | Sign in (with 1-click demo fill) or create a new writer account |
+| `/api-docs` | **REST API Docs** | Inspect active DB driver via `/api/health` and run live `GET` tests |
+
+---
+
+## 🏗️ Architecture & Database
+
+Inkwell automatically picks the right database backend based on your environment—zero code changes needed between local development and Vercel:
+
+```mermaid
+flowchart LR
+    UI["Browser UI (React 19 / Next.js App Router)"] --> API["RESTful Route Handlers (/api/*)"]
+    API --> Auth["Auth & Ownership Layer (scrypt + HMAC-SHA256)"]
+    API --> Adapter["Dual DB Adapter (src/lib/db.ts)"]
+    Adapter -- "Local Dev (no DATABASE_URL)" --> SQLite[("node:sqlite (./data/blog.db)")]
+    Adapter -- "Vercel / Production (DATABASE_URL set)" --> Postgres[("PostgreSQL (pg Pool)")]
+```
+
+<details>
+<summary><strong>📊 Database Schema Overview (4 Tables — Auto-Initialized on First Request)</strong></summary>
+
+1. **`users`** — `id`, `name`, `username`, `email`, `password_hash`, `bio`, `avatar_color`, `created_at`
+2. **`posts`** — `id`, `author_id` *(FK → users)*, `title`, `slug`, `excerpt`, `content`, `category`, `tags`, `cover_theme`, `published`, `created_at`, `updated_at`
+3. **`comments`** — `id`, `post_id` *(FK → posts)*, `author_id` *(FK → users)*, `parent_id` *(FK → comments)*, `body`, `created_at`, `updated_at`
+4. **`subscribers`** — `id`, `email`, `created_at`
+
+</details>
+
+---
+
+## 🔌 RESTful API Reference
+
+All endpoints accept and return JSON. Protected endpoints work seamlessly with browser cookies or `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Access | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Check API health, `storageMode`, and `jwtConfigured` |
+| `POST` | `/api/auth/register` | Public | Register user, hash password, return user + token & cookie |
+| `POST` | `/api/auth/login` | Public | Authenticate via email or username |
+| `POST` | `/api/auth/logout` | Session | Clear session cookie |
+| `GET` / `PATCH` | `/api/auth/me` | Auth | Get or update current user's name, bio, and avatar color |
+| `GET` | `/api/posts` | Public / Auth | List posts (`?q=`, `?category=`, `?tag=`, `?sort=`, `?page=`, `?mine=1`) |
+| `POST` | `/api/posts` | Auth | Create a published post or draft |
+| `GET` | `/api/posts/:id` | Public | Fetch post by ID or slug with nested comments |
+| `PATCH` / `PUT` | `/api/posts/:id` | Post Owner | Update post fields or toggle published status |
+| `DELETE` | `/api/posts/:id` | Post Owner | Delete post and cascade its comments |
+| `GET` / `POST` | `/api/posts/:id/comments` | Public / Auth | List threaded comments or add a comment / reply |
+| `PATCH` / `DELETE` | `/api/comments/:id` | Author / Owner | Edit own comment or delete comment |
+| `POST` | `/api/newsletter` | Public | Subscribe an email to the weekly editorial digest |
+
+<details>
+<summary><strong>🧪 Example API Requests (cURL)</strong></summary>
+
+```bash
+# 1. Check health & database driver
+curl http://localhost:3000/api/health
+
+# 2. Sign in and copy the returned JWT token
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"identifier":"demo@inkwell.dev","password":"password123"}'
+
+# 3. Create a post using Bearer token
+curl -X POST http://localhost:3000/api/posts \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"title":"Hello Inkwell","category":"Engineering","tags":["nextjs","api"],"content":"# First Post\n\nBuilt with REST APIs!"}'
+```
+
+</details>
+
+---
+
+## 📁 Project Structure
+
+<details>
+<summary><strong>Click to expand directory layout</strong></summary>
+
+```text
+blog_platform/
+├── .env.example                    # Environment variable template for Vercel/production
+├── next.config.ts                  # External server packages config (pg, node:sqlite)
+├── package.json
+└── src/
+    ├── app/
+    │   ├── api/
+    │   │   ├── auth/               # register, login, logout, me
+    │   │   ├── comments/[id]/      # PATCH & DELETE comment
+    │   │   ├── health/             # GET /api/health
+    │   │   ├── newsletter/         # POST /api/newsletter
+    │   │   └── posts/              # GET/POST posts, GET/PATCH/DELETE [id], comments
+    │   ├── api-docs/page.tsx       # Interactive REST API docs & live tester
+    │   ├── authors/[username]/     # Writer profile page
+    │   ├── dashboard/page.tsx      # Author dashboard & profile editor
+    │   ├── explore/page.tsx        # Search, category/tag filter & sort page
+    │   ├── login/ & register/      # Auth pages
+    │   ├── posts/[id]/             # Article view & edit page
+    │   ├── write/page.tsx          # Markdown story composer
+    │   ├── globals.css             # Emerald editorial theme tokens
+    │   ├── layout.tsx              # Root layout, Navbar & 4-column footer
+    │   └── page.tsx                # Multi-section home portal
+    ├── components/
+    │   ├── AuthProvider.tsx        # Client auth state context
+    │   ├── CommentSection.tsx      # Threaded comment composer, replies, edit & delete
+    │   ├── CoverBanner.tsx         # Custom emerald SVG covers & hero illustration
+    │   ├── MarkdownView.tsx        # XSS-safe Markdown renderer
+    │   ├── Navbar.tsx              # Sticky nav with Categories dropdown & search
+    │   ├── NewsletterBanner.tsx    # Weekly Editorial Digest signup
+    │   ├── PostActions.tsx         # Owner Edit/Delete bar with confirmation
+    │   ├── PostCard.tsx            # Featured & grid article cards
+    │   └── PostEditor.tsx          # Markdown editor with Write/Preview & palette picker
+    └── lib/
+        ├── auth.ts                 # HMAC-SHA256 tokens & cookie/Bearer extraction
+        ├── comments.ts             # Flat query + O(n) comment tree builder
+        ├── db.ts                   # Dual SQLite / PostgreSQL adapter & auto-seeder
+        ├── posts.ts                # Post CRUD, home portal, author profile queries
+        ├── types.ts                # Shared TypeScript interfaces
+        └── validation.ts           # Categories, themes, slugify, tag & email helpers
+```
+
+</details>
+
+---
+
+## 🚀 Deploy to Vercel
+
+Local SQLite files are ephemeral in serverless environments. Follow these 3 steps for durable production hosting on **Vercel**:
+
+1. **Create a PostgreSQL database** (using [Vercel Postgres](https://vercel.com/storage/postgres), [Neon](https://neon.tech/), or [Supabase](https://supabase.com/)) and copy its connection string.
+2. **Import this GitHub repository** (`ashwinsiva007/blog_platform`) in your [Vercel Dashboard](https://vercel.com/new).
+3. **Add Environment Variables** in **Project Settings → Environment Variables** (matching `.env.example`):
+   - `JWT_SECRET` — a strong random secret string (at least 16 characters)
+   - `DATABASE_URL` — your PostgreSQL connection string (`postgresql://...`)
+4. Click **Deploy**. On the first request, Inkwell automatically connects via `pg`, creates all tables, and seeds starter stories.
